@@ -40,6 +40,7 @@ public class DataInitializer {
 
                 admin.setRole(Role.ADMIN);
                 admin.setCreatedAt(LocalDateTime.now());
+                admin.setEmailVerified(true);
 
                 userRepository.save(admin);
 
@@ -72,6 +73,7 @@ public class DataInitializer {
 
                 department.setRole(Role.DEPARTMENT);
                 department.setCreatedAt(LocalDateTime.now());
+                department.setEmailVerified(true);
 
                 userRepository.save(department);
 

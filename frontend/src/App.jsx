@@ -132,6 +132,7 @@ import Dashboard from "./pages/Dashboard";
 import Departments from "./pages/Departments";
 import Issues from "./pages/Issues";
 import Navbar from "./Navbar";
+import CivicAssistant from "./components/CivicAssistant";
 import { LocaleProvider } from "./i18n/LocaleContext";
 
 function AppContent() {
@@ -238,6 +239,9 @@ function AppContent() {
                         <Departments />
                     ) : (
                         <Dashboard view="overview" />
+                    )}
+                    {role === "CITIZEN" && (
+                        <CivicAssistant onNavigate={navigate} />
                     )}
                 </>
             )}

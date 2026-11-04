@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../api/axios";
 import { useLocale } from "../i18n/LocaleContext";
 
@@ -13,6 +13,36 @@ function Login({ onLoginSuccess, theme, onToggleTheme }) {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        const verificationToken = new URLSearchParams(window.location.search)
+            .get("verifyEmail");
+
+        if (!verificationToken) {
+            return;
+        }
+
+        const url = new URL(window.location.href);
+        url.searchParams.delete("verifyEmail");
+        window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+
+        const verifyEmail = async () => {
+            setLoading(true);
+            setError("");
+            setSuccess("");
+
+            try {
+                await api.post("/auth/verify-email", { token: verificationToken });
+                setSuccess(t("Email verified. You can now sign in."));
+            } catch {
+                setError(t("This verification link is invalid or has expired."));
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        verifyEmail();
+    }, [t]);
 
     const handleLogin = async (event) => {
         event.preventDefault();
@@ -73,7 +103,7 @@ function Login({ onLoginSuccess, theme, onToggleTheme }) {
             setIsRegistering(false);
             setPassword("");
             setConfirmPassword("");
-            setSuccess(t("Account created. Sign in with your email and password."));
+            setSuccess(t("Check your email for a verification link before signing in."));
         } catch (registrationError) {
             const responseData = registrationError.response?.data;
             const validationErrors = Object.values(responseData?.details || {});
@@ -199,7 +229,7 @@ function Login({ onLoginSuccess, theme, onToggleTheme }) {
                             value={email}
                             onChange={(event) => setEmail(event.target.value)}
                             placeholder="you@example.com"
-                            autoComplete="username"
+                            autoComplete="email"
                             required
                         />
 

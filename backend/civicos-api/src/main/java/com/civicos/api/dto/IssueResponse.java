@@ -8,6 +8,7 @@ public class IssueResponse {
     private String category;
     private String priority;
     private String status;
+    private String location;
     private Double latitude;
     private Double longitude;
     private Long reportedBy;
@@ -36,6 +37,7 @@ public class IssueResponse {
             String category,
             String priority,
             String status,
+            String location,
             Double latitude,
             Double longitude,
             Long reportedBy,
@@ -50,6 +52,7 @@ public class IssueResponse {
         this.category = category;
         this.priority = priority;
         this.status = status;
+        this.location = location;
         this.latitude = latitude;
         this.longitude = longitude;
         this.reportedBy = reportedBy;
@@ -97,6 +100,10 @@ public class IssueResponse {
 
     public String getStatus() {
         return status;
+    }
+
+    public String getLocation() {
+        return location;
     }
 
     public Double getLatitude() {

@@ -7,6 +7,7 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public class CreateIssueRequest {
 
@@ -21,6 +22,10 @@ public class CreateIssueRequest {
 
     @NotNull(message = "Priority is required")
     private IssuePriority priority;
+
+    @NotBlank(message = "Location is required")
+    @Size(max = 500, message = "Location must be 500 characters or fewer")
+    private String location;
 
     @NotNull(message = "Latitude is required")
     @DecimalMin(
@@ -77,6 +82,14 @@ public class CreateIssueRequest {
 
     public void setPriority(IssuePriority priority) {
         this.priority = priority;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
     }
 
     public Double getLatitude() {

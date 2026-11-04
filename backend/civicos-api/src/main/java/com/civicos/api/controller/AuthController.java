@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.civicos.api.dto.AuthResponse;
+import com.civicos.api.dto.EmailVerificationRequest;
 import com.civicos.api.dto.LoginRequest;
 import com.civicos.api.dto.RegisterRequest;
 import com.civicos.api.service.AuthService;
@@ -44,5 +45,13 @@ public class AuthController {
         AuthResponse response = authService.login(request);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<Void> verifyEmail(
+            @Valid @RequestBody EmailVerificationRequest request
+    ) {
+        authService.verifyEmail(request.getToken());
+        return ResponseEntity.noContent().build();
     }
 }

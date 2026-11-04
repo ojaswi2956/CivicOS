@@ -79,6 +79,7 @@ function Issues() {
         description: "",
         category: "",
         priority: "",
+        location: "",
         latitude: "",
         longitude: ""
     });
@@ -423,6 +424,7 @@ function Issues() {
             description: "",
             category: "",
             priority: "",
+            location: "",
             latitude: "",
             longitude: ""
         });
@@ -554,6 +556,23 @@ function Issues() {
             return;
         }
 
+        if (!issueForm.location.trim()) {
+            setCreateIssueError(
+                t("Please enter a location or address.")
+            );
+            return;
+        }
+
+        if (
+            issueForm.latitude === "" ||
+            issueForm.longitude === ""
+        ) {
+            setCreateIssueError(
+                t("Please select the exact issue location on the map.")
+            );
+            return;
+        }
+
         if (
             !Number.isFinite(latitude) ||
             latitude < -90 ||
@@ -584,6 +603,7 @@ function Issues() {
                 description,
                 category: issueForm.category,
                 priority: issueForm.priority,
+                location: issueForm.location.trim(),
                 latitude,
                 longitude
             };
@@ -836,6 +856,25 @@ function Issues() {
     // =========================================================
     // ASSIGNMENT
     // =========================================================
+
+    const openIssueDetails = (issue) => {
+        setStatusError("");
+        setRecurringIssues([]);
+        setRecurringError("");
+        setIssueHistory([]);
+        setFeedbackRating(issue.citizenRating || 0);
+        setFeedbackComment(issue.citizenFeedback || "");
+        setRequestReopen(false);
+        setReopenRequestMessage("");
+        setFeedbackError("");
+        setReopenReviewError("");
+        loadIssueHistory(issue.id);
+        setSelectedIssue(issue);
+
+        if (currentRole !== "CITIZEN") {
+            loadRecurringIssues(issue.id);
+        }
+    };
 
     const openAssignModal = (issue) => {
         setAssigningIssue(issue);
@@ -1577,78 +1616,59 @@ function Issues() {
                                                         <button
                                                             type="button"
                                                             className="secondary-button"
-                                                            onClick={() => {
-                                                                setStatusError(
-                                                                    ""
-                                                                );
-
-                                                                setRecurringIssues(
-                                                                    []
-                                                                );
-
-                                                                setRecurringError(
-                                                                    ""
-                                                                );
-
-                                                                setIssueHistory(
-                                                                    []
-                                                                );
-                                                                setFeedbackRating(
-                                                                    issue.citizenRating || 0
-                                                                );
-                                                                setFeedbackComment(
-                                                                    issue.citizenFeedback || ""
-                                                                );
-                                                                setRequestReopen(false);
-                                                                setReopenRequestMessage("");
-                                                                setFeedbackError("");
-                                                                setReopenReviewError("");
-
-                                                                loadIssueHistory(
-                                                                    issue.id
-                                                                );
-
-                                                                setSelectedIssue(
+                                                            onClick={() =>
+                                                                openIssueDetails(
                                                                     issue
-                                                                );
-
-                                                                if (
-                                                                    currentRole !==
-                                                                    "CITIZEN"
-                                                                ) {
-                                                                    loadRecurringIssues(
-                                                                        issue.id
-                                                                    );
-                                                                }
-                                                            }}
+                                                                )
+                                                            }
                                                         >
                                                             {t("View")}
                                                         </button>
 
-                                                        {currentRole ===
-                                                            "ADMIN" && (
-                                                            <button
-                                                                type="button"
-                                                                className="primary-button"
-                                                                onClick={() =>
-                                                                    openAssignModal(
-                                                                        issue
-                                                                    )
-                                                                }
-                                                                disabled={
-                                                                    issue.status !==
-                                                                    "VERIFIED"
-                                                                }
-                                                                title={
-                                                                    issue.status !==
-                                                                    "VERIFIED"
-                                                                        ? t("Only verified issues can be assigned")
-                                                                        : t("Assign to a department officer")
-                                                                }
-                                                            >
-                                                                {t("Assign")}
-                                                            </button>
-                                                        )}
+                                                        {currentRole === "ADMIN" &&
+                                                            (issue.assignedTo ||
+                                                            issue.assignedToName ? (
+                                                                <span className="status-badge status-assigned">
+                                                                    {t("Assigned")}
+                                                                </span>
+                                                            ) : (
+                                                                <button
+                                                                    type="button"
+                                                                    className="primary-button"
+                                                                    onClick={() =>
+                                                                        issue.status ===
+                                                                        "REPORTED"
+                                                                            ? openIssueDetails(
+                                                                                  issue
+                                                                              )
+                                                                            : openAssignModal(
+                                                                                  issue
+                                                                              )
+                                                                    }
+                                                                    disabled={
+                                                                        ![
+                                                                            "VERIFIED",
+                                                                            "REPORTED",
+                                                                        ].includes(
+                                                                            issue.status
+                                                                        )
+                                                                    }
+                                                                    title={
+                                                                        issue.status ===
+                                                                        "REPORTED"
+                                                                            ? t("Review and verify this issue before assigning")
+                                                                            : issue.status !==
+                                                                                "VERIFIED"
+                                                                              ? t("Only verified issues can be assigned")
+                                                                              : t("Assign to a department officer")
+                                                                    }
+                                                                >
+                                                                    {issue.status ===
+                                                                    "REPORTED"
+                                                                        ? t("Verify")
+                                                                        : t("Assign")}
+                                                                </button>
+                                                            ))}
 
                                                     </div>
                                                 </td>
@@ -1825,10 +1845,27 @@ function Issues() {
                                     </div>
 
                                     <div className="filter-field issue-location-picker-field">
+                                        <div className="filter-field">
+                                            <label htmlFor="issue-location">
+                                                {t("Location / Address")}
+                                            </label>
+                                            <input
+                                                id="issue-location"
+                                                name="location"
+                                                type="text"
+                                                value={issueForm.location}
+                                                onChange={handleIssueFormChange}
+                                                placeholder={t("Add a street, landmark, or nearby place.")}
+                                                maxLength={500}
+                                                required
+                                                disabled={creatingIssue}
+                                            />
+                                        </div>
+
                                         <div className="issue-location-picker-heading">
-                                            <strong>{t("Choose location on map")}</strong>
+                                            <strong>{t("Pin the issue location")}</strong>
                                             <span>
-                                                {t("Click the map to set the report location.")}
+                                                {t("Click the map to set the exact point; coordinates are saved automatically.")}
                                             </span>
                                         </div>
 
@@ -1941,71 +1978,6 @@ function Issues() {
                                                     {t("Critical")}
                                                 </option>
                                             </select>
-                                        </div>
-                                    </div>
-
-                                    <div
-                                        style={{
-                                            display: "grid",
-                                            gridTemplateColumns:
-                                                "1fr 1fr",
-                                            gap: "12px"
-                                        }}
-                                    >
-                                        <div className="filter-field">
-                                            <label htmlFor="issue-latitude">
-                                                {t("Latitude")}
-                                            </label>
-
-                                            <input
-                                                id="issue-latitude"
-                                                name="latitude"
-                                                type="number"
-                                                step="any"
-                                                value={
-                                                    issueForm.latitude
-                                                }
-                                                onChange={
-                                                    handleIssueFormChange
-                                                }
-                                                placeholder={
-                                                    locale === "hi"
-                                                        ? "उदाहरण: 30.3398"
-                                                        : "Example: 30.3398"
-                                                }
-                                                required
-                                                disabled={
-                                                    creatingIssue
-                                                }
-                                            />
-                                        </div>
-
-                                        <div className="filter-field">
-                                            <label htmlFor="issue-longitude">
-                                                {t("Longitude")}
-                                            </label>
-
-                                            <input
-                                                id="issue-longitude"
-                                                name="longitude"
-                                                type="number"
-                                                step="any"
-                                                value={
-                                                    issueForm.longitude
-                                                }
-                                                onChange={
-                                                    handleIssueFormChange
-                                                }
-                                                placeholder={
-                                                    locale === "hi"
-                                                        ? "उदाहरण: 76.3869"
-                                                        : "Example: 76.3869"
-                                                }
-                                                required
-                                                disabled={
-                                                    creatingIssue
-                                                }
-                                            />
                                         </div>
                                     </div>
 
@@ -2894,23 +2866,23 @@ function Issues() {
 
                                     <div>
                                         <span>
-                                            {t("Latitude")}
+                                            {t("Location / Address")}
                                         </span>
 
                                         <strong>
-                                            {selectedIssue.latitude ??
-                                                "-"}
+                                            {selectedIssue.location ||
+                                                t("Location address not provided.")}
                                         </strong>
                                     </div>
 
                                     <div>
                                         <span>
-                                            {t("Longitude")}
+                                            {t("Map coordinates")}
                                         </span>
 
                                         <strong>
-                                            {selectedIssue.longitude ??
-                                                "-"}
+                                            {selectedIssue.latitude ?? "-"},{" "}
+                                            {selectedIssue.longitude ?? "-"}
                                         </strong>
                                     </div>
 

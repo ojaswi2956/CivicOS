@@ -1151,7 +1151,26 @@ select {
     flex-direction: column;
 }
 
+.issue-modal > form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.issue-modal > form > .issue-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+}
+
+.issue-modal > form > .issue-modal-footer {
+    flex: 0 0 auto;
+}
+
 .issue-modal-header {
+    flex: 0 0 auto;
     display: flex;
 
     justify-content: space-between;
@@ -2686,6 +2705,634 @@ html {
     min-width: 320px;
     min-height: 100%;
     margin: 0;
+}
+
+.civic-assistant {
+    position: fixed;
+    z-index: 1200;
+    right: 24px;
+    bottom: 24px;
+    font-family: Inter, "Nirmala UI", Mangal, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+}
+
+.civic-assistant-toggle {
+    display: flex;
+    min-width: 62px;
+    height: 58px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #5367ef, #3649ca);
+    box-shadow: 0 10px 28px rgba(49, 66, 190, 0.3);
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.civic-assistant-toggle:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 13px 32px rgba(49, 66, 190, 0.38);
+}
+
+.civic-assistant-toggle:focus-visible,
+.civic-assistant-close:focus-visible,
+.civic-assistant-form button:focus-visible,
+.civic-assistant-prompts button:focus-visible,
+.civic-assistant-action:focus-visible {
+    outline: 3px solid rgba(83, 103, 239, 0.42);
+    outline-offset: 3px;
+}
+
+.civic-assistant-panel {
+    position: absolute;
+    right: 0;
+    bottom: 72px;
+    display: flex;
+    width: 370px;
+    max-height: min(590px, calc(100dvh - 120px));
+    min-height: 430px;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e4e9f2;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 18px 56px rgba(25, 39, 73, 0.2);
+    color: #17243b;
+}
+
+.civic-assistant-header {
+    display: flex;
+    min-height: 76px;
+    align-items: center;
+    gap: 11px;
+    padding: 14px 16px;
+    background: linear-gradient(120deg, #263d75, #4356df);
+    color: #fff;
+}
+
+.civic-assistant-avatar {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.15);
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.civic-assistant-heading {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.civic-assistant-heading strong {
+    font-size: 14px;
+}
+
+.civic-assistant-heading span {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 11px;
+}
+
+.civic-assistant-close {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    place-items: center;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+}
+
+.civic-assistant-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.civic-assistant-messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 13px;
+    overflow-y: auto;
+    padding: 17px 14px;
+    background: #f7f8fc;
+    overscroll-behavior: contain;
+}
+
+.civic-assistant-message {
+    max-width: 90%;
+    align-self: flex-start;
+}
+
+.civic-assistant-message p {
+    margin: 0;
+    padding: 11px 12px;
+    border: 1px solid #e6eaf2;
+    border-radius: 13px 13px 13px 4px;
+    background: #fff;
+    color: #26354d;
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.civic-assistant-message.user {
+    align-self: flex-end;
+}
+
+.civic-assistant-message.user p {
+    border-color: #4356df;
+    border-radius: 13px 13px 4px 13px;
+    background: #4356df;
+    color: #fff;
+}
+
+.civic-assistant-report-list {
+    display: grid;
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.civic-assistant-report {
+    display: grid;
+    gap: 4px;
+    padding: 9px 10px;
+    border: 1px solid #e6eaf2;
+    border-radius: 10px;
+    background: #fff;
+    color: #26354d;
+}
+
+.civic-assistant-report strong {
+    font-size: 11px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.civic-assistant-report span {
+    color: #4356df;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.civic-assistant-report small {
+    color: #758198;
+    font-size: 10px;
+}
+
+.civic-assistant-loading {
+    align-self: flex-start;
+    padding: 9px 11px;
+    border: 1px solid #e6eaf2;
+    border-radius: 12px 12px 12px 4px;
+    background: #fff;
+    color: #758198;
+    font-size: 11px;
+}
+
+.civic-assistant-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 0 4px;
+    padding: 7px 10px;
+    border: 1px solid #dfe5ff;
+    border-radius: 9px;
+    background: #fff;
+    color: #394bc9;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.civic-assistant-action:hover {
+    background: #f0f2ff;
+}
+
+.civic-assistant-prompts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.civic-assistant-prompts button {
+    padding: 8px 10px;
+    border: 1px solid #dfe5ff;
+    border-radius: 999px;
+    background: #fff;
+    color: #394bc9;
+    cursor: pointer;
+    font-size: 11px;
+    line-height: 1.3;
+    text-align: left;
+}
+
+.civic-assistant-prompts button:hover {
+    background: #f0f2ff;
+}
+
+.civic-assistant-form {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 13px 7px;
+    border-top: 1px solid #e9edf4;
+    background: #fff;
+}
+
+.civic-assistant-form input {
+    width: 0;
+    min-width: 0;
+    height: 42px;
+    flex: 1;
+    padding: 0 12px;
+    border: 1px solid #e1e6ef;
+    border-radius: 11px;
+    outline: none;
+    background: #f8f9fc;
+    color: #17243b;
+    font-size: 12px;
+}
+
+.civic-assistant-form input:focus {
+    border-color: #6879ed;
+    box-shadow: 0 0 0 3px rgba(83, 103, 239, 0.12);
+}
+
+.civic-assistant-form button {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border: 0;
+    border-radius: 11px;
+    background: #4356df;
+    color: #fff;
+    cursor: pointer;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.civic-assistant-form button:disabled {
+    background: #cbd2e5;
+    cursor: not-allowed;
+}
+
+.civic-assistant-disclaimer {
+    margin: 0;
+    padding: 0 14px 11px;
+    background: #fff;
+    color: #8a95a8;
+    font-size: 10px;
+    text-align: center;
+}
+
+.civic-assistant .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+.civicos-shell[data-theme="dark"] .civic-assistant-panel {
+    border-color: #2b3a50;
+    background: #111b2b;
+    color: #e7edf8;
+}
+
+.civicos-shell[data-theme="dark"] .civic-assistant-messages {
+    background: #0e1726;
+}
+
+.civicos-shell[data-theme="dark"] .civic-assistant-message p,
+.civicos-shell[data-theme="dark"] .civic-assistant-action,
+.civicos-shell[data-theme="dark"] .civic-assistant-prompts button,
+.civicos-shell[data-theme="dark"] .civic-assistant-report,
+.civicos-shell[data-theme="dark"] .civic-assistant-loading {
+    border-color: #2b3a50;
+    background: #172337;
+    color: #e7edf8;
+}
+
+.civicos-shell[data-theme="dark"] .civic-assistant-report span {
+    color: #b7c1ff;
+}
+
+.civicos-shell[data-theme="dark"] .civic-assistant-report small {
+    color: #9aa9bf;
+}
+
+.civicos-shell[data-theme="dark"] .civic-assistant-message.user p {
+    border-color: #5367ef;
+    background: #4356df;
+    color: #fff;
+}
+
+.civicos-shell[data-theme="dark"] .civic-assistant-action,
+.civicos-shell[data-theme="dark"] .civic-assistant-prompts button {
+    color: #b7c1ff;
+}
+
+.civicos-shell[data-theme="dark"] .civic-assistant-form,
+.civicos-shell[data-theme="dark"] .civic-assistant-disclaimer {
+    border-color: #2b3a50;
+    background: #111b2b;
+    color: #9aa9bf;
+}
+
+.civicos-shell[data-theme="dark"] .civic-assistant-form input {
+    border-color: #2b3a50;
+    background: #0e1726;
+    color: #e7edf8;
+}
+
+@media (max-width: 520px) {
+    .civic-assistant {
+        right: 14px;
+        bottom: 14px;
+    }
+
+    .civic-assistant-panel {
+        position: fixed;
+        right: 10px;
+        bottom: 82px;
+        width: calc(100vw - 20px);
+        max-height: min(620px, calc(100dvh - 104px));
+        min-height: min(430px, calc(100dvh - 104px));
+    }
+}
+
+.citizen-notifications {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.citizen-notifications-toggle {
+    position: relative;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border: 1px solid #e0e6ef;
+    border-radius: 11px;
+    background: #fff;
+    color: #46536a;
+    cursor: pointer;
+}
+
+.citizen-notifications-toggle:hover,
+.citizen-notifications-toggle[aria-expanded="true"] {
+    border-color: #cbd4ff;
+    background: #f4f6ff;
+    color: #4356df;
+}
+
+.citizen-notifications-toggle:focus-visible,
+.citizen-notifications-panel button:focus-visible {
+    outline: 3px solid rgba(83, 103, 239, 0.35);
+    outline-offset: 2px;
+}
+
+.citizen-notifications-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: grid;
+    min-width: 19px;
+    height: 19px;
+    place-items: center;
+    padding: 0 4px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #e5484d;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.citizen-notifications-panel {
+    position: absolute;
+    z-index: 1250;
+    top: calc(100% + 13px);
+    right: -110px;
+    display: flex;
+    width: min(390px, calc(100vw - 24px));
+    max-height: min(560px, calc(100vh - 100px));
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e2e8f1;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 18px 48px rgba(27, 40, 73, 0.2);
+    color: #17243b;
+}
+
+.citizen-notifications-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid #e9edf4;
+}
+
+.citizen-notifications-header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.citizen-notifications-header h2 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.citizen-notifications-header span {
+    color: #758198;
+    font-size: 11px;
+}
+
+.citizen-notifications-panel .citizen-notifications-mark-all {
+    padding: 5px 0;
+    border: 0;
+    background: transparent;
+    color: #4356df;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.citizen-notifications-list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.citizen-notifications-empty {
+    margin: 0;
+    padding: 28px 20px;
+    color: #758198;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.citizen-notification-item {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 15px;
+    border: 0;
+    border-bottom: 1px solid #eef1f6;
+    background: #fff;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.citizen-notification-item:hover {
+    background: #f8f9fd;
+}
+
+.citizen-notification-item.unread {
+    background: #f4f6ff;
+}
+
+.citizen-notification-indicator {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: transparent;
+}
+
+.citizen-notification-item.unread .citizen-notification-indicator {
+    background: #4356df;
+}
+
+.citizen-notification-copy {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: 5px;
+}
+
+.citizen-notification-copy strong {
+    overflow: hidden;
+    color: #26354d;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.citizen-notification-copy > span {
+    color: #5e6b81;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.citizen-notification-copy small {
+    color: #8994a7;
+    font-size: 10px;
+}
+
+.citizen-notifications-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #fff4f4;
+    color: #b42318;
+    font-size: 11px;
+}
+
+.citizen-notifications-error button {
+    border: 0;
+    background: transparent;
+    color: #b42318;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.civicos-shell[data-theme="dark"] .citizen-notifications-toggle {
+    border-color: #2b3a50;
+    background: #172337;
+    color: #e7edf8;
+}
+
+.civicos-shell[data-theme="dark"] .citizen-notifications-panel {
+    border-color: #2b3a50;
+    background: #111b2b;
+    color: #e7edf8;
+}
+
+.civicos-shell[data-theme="dark"] .citizen-notifications-header,
+.civicos-shell[data-theme="dark"] .citizen-notification-item {
+    border-color: #2b3a50;
+}
+
+.civicos-shell[data-theme="dark"] .citizen-notification-item {
+    background: #111b2b;
+    color: #e7edf8;
+}
+
+.civicos-shell[data-theme="dark"] .citizen-notification-item.unread,
+.civicos-shell[data-theme="dark"] .citizen-notification-item:hover {
+    background: #172337;
+}
+
+.civicos-shell[data-theme="dark"] .citizen-notification-copy strong {
+    color: #e7edf8;
+}
+
+.civicos-shell[data-theme="dark"] .citizen-notification-copy > span,
+.civicos-shell[data-theme="dark"] .citizen-notification-copy small,
+.civicos-shell[data-theme="dark"] .citizen-notifications-header span,
+.civicos-shell[data-theme="dark"] .citizen-notifications-empty {
+    color: #9aa9bf;
+}
+
+.civicos-shell[data-theme="dark"] .citizen-notifications-count {
+    border-color: #111b2b;
+}
+
+@media (max-width: 760px) {
+    .citizen-notifications-panel {
+        position: fixed;
+        top: calc(var(--civicos-navbar-height) + 8px);
+        right: 12px;
+        max-height: calc(100vh - var(--civicos-navbar-height) - 24px);
+    }
+
+    .citizen-notifications-toggle {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+    }
 }
 
 body {

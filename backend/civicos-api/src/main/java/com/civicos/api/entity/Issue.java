@@ -46,6 +46,9 @@ public class Issue {
     @Column(nullable = false)
     private Double longitude;
 
+    @Column(length = 500)
+    private String location;
+
     /*
      * Stores the relative URL/path of the uploaded evidence image.
      *
@@ -145,6 +148,14 @@ public class Issue {
 
     public void setLongitude(Double longitude) {
         this.longitude = longitude;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
     }
 
     public String getImageUrl() {

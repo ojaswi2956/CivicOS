@@ -3,6 +3,9 @@ package com.civicos.api.config;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.mail.MailException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -16,6 +19,9 @@ import com.civicos.api.exception.ResourceNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // =========================================================
     // VALIDATION ERRORS
@@ -191,6 +197,31 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
+                .body(response);
+    }
+
+    // =========================================================
+    // EMAIL DELIVERY
+    // =========================================================
+
+    @ExceptionHandler(MailException.class)
+    public ResponseEntity<Map<String, Object>> handleMailException(
+            MailException exception
+    ) {
+        logger.warn("Email delivery failed during account verification", exception);
+
+        Map<String, Object> response =
+                new LinkedHashMap<>();
+
+        response.put("status", HttpStatus.SERVICE_UNAVAILABLE.value());
+        response.put("error", "Email delivery unavailable");
+        response.put(
+                "message",
+                "We couldn't send your verification email. Please try again later."
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(response);
     }
 

@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { translateStatus, useLocale } from "./i18n/LocaleContext";
+import CitizenNotifications from "./components/CitizenNotifications";
 
 function NavIcon({ name, size = 19 }) {
     const common = {
@@ -129,6 +130,9 @@ function Navbar({ role, userName, currentPath, onNavigate, onLogout, theme, onTo
                 <div className="navbar-top-actions">
                     {role === "CITIZEN" && userName && (
                         <span className="navbar-user-name">{userName}</span>
+                    )}
+                    {role === "CITIZEN" && (
+                        <CitizenNotifications onNavigate={navigateTo} />
                     )}
                     <span className="navbar-role">
                         {translateStatus(locale, role || "CITIZEN")}

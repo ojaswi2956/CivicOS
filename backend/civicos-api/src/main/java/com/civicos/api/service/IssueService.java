@@ -57,6 +57,7 @@ public class IssueService {
     private final UserRepository userRepository;
     private final IssueStatusHistoryRepository issueStatusHistoryRepository;
     private final IssueStatusTransitionService issueStatusTransitionService;
+    private final CitizenNotificationService notificationService;
 
     /*
      * Folder where issue evidence images will be stored.
@@ -82,7 +83,8 @@ public class IssueService {
             IssueRepository issueRepository,
             UserRepository userRepository,
             IssueStatusHistoryRepository issueStatusHistoryRepository,
-            IssueStatusTransitionService issueStatusTransitionService
+            IssueStatusTransitionService issueStatusTransitionService,
+            CitizenNotificationService notificationService
     ) {
         this.issueRepository = issueRepository;
         this.userRepository = userRepository;
@@ -90,6 +92,7 @@ public class IssueService {
                 issueStatusHistoryRepository;
         this.issueStatusTransitionService =
                 issueStatusTransitionService;
+        this.notificationService = notificationService;
     }
 
     // =========================================================
@@ -110,6 +113,7 @@ public class IssueService {
         issue.setCategory(request.getCategory());
         issue.setPriority(request.getPriority());
 
+        issue.setLocation(request.getLocation().trim());
         issue.setLatitude(request.getLatitude());
         issue.setLongitude(request.getLongitude());
 
@@ -698,6 +702,7 @@ public class IssueService {
     // UPDATE ISSUE STATUS
     // =========================================================
 
+    @Transactional
     public IssueResponse updateIssueStatus(
             Long issueId,
             UpdateIssueStatusRequest request
@@ -752,6 +757,11 @@ public class IssueService {
         history.setChangedBy(currentUser);
 
         issueStatusHistoryRepository.save(history);
+        notificationService.notifyReporter(
+                savedIssue,
+                "STATUS_UPDATED",
+                newStatus.name()
+        );
 
         return mapToResponse(savedIssue);
     }
@@ -857,7 +867,15 @@ public class IssueService {
         }
 
         issue.setUpdatedAt(now);
-        return mapToResponse(issueRepository.save(issue));
+        Issue savedIssue = issueRepository.save(issue);
+        notificationService.notifyReporter(
+                savedIssue,
+                Boolean.TRUE.equals(request.getApproved())
+                        ? "REOPEN_APPROVED"
+                        : "REOPEN_DECLINED",
+                savedIssue.getStatus().name()
+        );
+        return mapToResponse(savedIssue);
     }
 
     private String normalizeOptionalText(String value) {
@@ -871,6 +889,7 @@ public class IssueService {
     // ASSIGN ISSUE
     // =========================================================
 
+    @Transactional
     public IssueResponse assignIssue(
             Long issueId,
             AssignIssueRequest request
@@ -933,6 +952,11 @@ public class IssueService {
         history.setChangedBy(currentUser);
 
         issueStatusHistoryRepository.save(history);
+        notificationService.notifyReporter(
+                savedIssue,
+                "ISSUE_ASSIGNED",
+                IssueStatus.ASSIGNED.name()
+        );
 
         return mapToResponse(savedIssue);
     }
@@ -1106,6 +1130,7 @@ public class IssueService {
                 issue.getCategory().name(),
                 issue.getPriority().name(),
                 issue.getStatus().name(),
+                issue.getLocation(),
                 issue.getLatitude(),
                 issue.getLongitude(),
                 issue.getReportedBy().getId(),

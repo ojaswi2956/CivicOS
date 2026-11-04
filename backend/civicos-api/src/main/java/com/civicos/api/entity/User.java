@@ -27,6 +27,14 @@ public class User {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean emailVerified = true;
+
+    @Column(length = 64, unique = true)
+    private String emailVerificationTokenHash;
+
+    private LocalDateTime emailVerificationTokenExpiresAt;
+
     public User() {
     }
 
@@ -76,5 +84,31 @@ public class User {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
+    }
+
+    public String getEmailVerificationTokenHash() {
+        return emailVerificationTokenHash;
+    }
+
+    public void setEmailVerificationTokenHash(String emailVerificationTokenHash) {
+        this.emailVerificationTokenHash = emailVerificationTokenHash;
+    }
+
+    public LocalDateTime getEmailVerificationTokenExpiresAt() {
+        return emailVerificationTokenExpiresAt;
+    }
+
+    public void setEmailVerificationTokenExpiresAt(
+            LocalDateTime emailVerificationTokenExpiresAt
+    ) {
+        this.emailVerificationTokenExpiresAt = emailVerificationTokenExpiresAt;
     }
 }
