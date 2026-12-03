@@ -54,3 +54,24 @@ request. `GET /api/notifications/my` returns up to 30 of the signed-in user's
 notifications and an unread count. Use `PATCH /api/notifications/{id}/read` to
 mark one read or `PATCH /api/notifications/read-all` to mark all as read.
 Notification records and ownership are enforced server-side.
+
+## Planned: voice and low-connectivity issue reporting
+
+This is a proposed capability; voice transcription and offline report submission
+are not currently implemented.
+
+- Residents could dictate an issue and review or edit the resulting transcript
+  before submitting it. Speech recognition support varies by browser and may
+  require an internet connection. If recognition is unavailable, residents
+  should still be able to type a report.
+- If connectivity drops while creating a report, the frontend could save the
+  draft and any selected attachments in browser storage, then show that it is
+  waiting to send. The draft would be submitted when the connection returns and
+  the app is active, or by background sync where the browser supports it.
+- The API should accept a stable client-generated submission ID and treat
+  retries with the same ID as the same report, preventing duplicate reports
+  after a timeout or interrupted upload.
+- The frontend should confirm successful submission, retain drafts that need
+  correction, and remove locally stored data after successful submission.
+- Microphone use should require an explicit user action. Do not retain or upload
+  audio by default; explain when a speech-recognition service may process it.
