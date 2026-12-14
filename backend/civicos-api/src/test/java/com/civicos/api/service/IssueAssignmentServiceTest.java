@@ -48,7 +48,8 @@ class IssueAssignmentServiceTest {
                 userRepository,
                 historyRepository,
                 mock(IssueStatusTransitionService.class),
-                notificationService
+                notificationService,
+                "uploads/issues"
         );
 
         User admin = new User();

@@ -2,6 +2,7 @@ package com.civicos.api.config;
 
 import java.nio.file.Paths;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -9,13 +10,21 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
+    private final String uploadDirectory;
+
+    public WebConfig(
+            @Value("${civicos.upload-dir}") String uploadDirectory
+    ) {
+        this.uploadDirectory = uploadDirectory;
+    }
+
     @Override
     public void addResourceHandlers(
             ResourceHandlerRegistry registry
     ) {
 
         String uploadPath = Paths
-                .get("uploads")
+                .get(uploadDirectory)
                 .toAbsolutePath()
                 .normalize()
                 .toUri()
@@ -26,7 +35,7 @@ public class WebConfig implements WebMvcConfigurer {
         }
 
         registry
-                .addResourceHandler("/uploads/**")
+                .addResourceHandler("/uploads/issues/**")
                 .addResourceLocations(uploadPath);
     }
 }

@@ -218,6 +218,81 @@ select {
     box-shadow: 0 0 0 3px rgba(67, 86, 223, 0.12);
 }
 
+.login-password-strength {
+    margin: -13px 0 18px;
+    color: var(--login-muted);
+    font-size: 12px;
+}
+
+.login-password-strength-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+    font-weight: 650;
+}
+
+.login-password-strength-heading span:last-child {
+    font-weight: 700;
+}
+
+.login-password-strength-track {
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e8edf5;
+}
+
+.login-password-strength-track span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.login-password-strength p {
+    margin: 6px 0 0;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.login-password-strength.strength-1 .login-password-strength-track span {
+    width: 25%;
+    background: #d14343;
+}
+
+.login-password-strength.strength-1 .login-password-strength-heading span:last-child {
+    color: #b42318;
+}
+
+.login-password-strength.strength-2 .login-password-strength-track span {
+    width: 50%;
+    background: #e79b26;
+}
+
+.login-password-strength.strength-2 .login-password-strength-heading span:last-child {
+    color: #a15c07;
+}
+
+.login-password-strength.strength-3 .login-password-strength-track span {
+    width: 75%;
+    background: #4356df;
+}
+
+.login-password-strength.strength-3 .login-password-strength-heading span:last-child {
+    color: #3446c4;
+}
+
+.login-password-strength.strength-4 .login-password-strength-track span {
+    width: 100%;
+    background: #18915a;
+}
+
+.login-password-strength.strength-4 .login-password-strength-heading span:last-child {
+    color: #16794b;
+}
+
 .login-card button {
     display: flex;
     align-items: center;

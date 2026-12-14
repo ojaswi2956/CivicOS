@@ -3,6 +3,24 @@ import { useEffect, useState } from "react";
 import api from "../api/axios";
 import { useLocale } from "../i18n/LocaleContext";
 
+function getPasswordStrength(password) {
+    if (!password) return 0;
+
+    const checks = [
+        password.length >= 8,
+        password.length >= 12,
+        /[a-z]/.test(password) && /[A-Z]/.test(password),
+        /\d/.test(password),
+        /[^A-Za-z0-9]/.test(password),
+    ];
+    const score = checks.filter(Boolean).length;
+
+    if (score <= 1) return 1;
+    if (score === 2) return 2;
+    if (score <= 4) return 3;
+    return 4;
+}
+
 function Login({ onLoginSuccess, theme, onToggleTheme }) {
     const { locale, t, toggleLocale } = useLocale();
     const [email, setEmail] = useState("");
@@ -13,6 +31,14 @@ function Login({ onLoginSuccess, theme, onToggleTheme }) {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
+    const passwordStrength = getPasswordStrength(password);
+    const passwordStrengthLabel = [
+        "",
+        t("Weak"),
+        t("Fair"),
+        t("Good"),
+        t("Strong"),
+    ][passwordStrength];
 
     useEffect(() => {
         const verificationToken = new URLSearchParams(window.location.search)
@@ -248,6 +274,37 @@ function Login({ onLoginSuccess, theme, onToggleTheme }) {
                             minLength={isRegistering ? 8 : undefined}
                             required
                         />
+
+                        {isRegistering && (
+                            <div
+                                className={`login-password-strength strength-${passwordStrength}`}
+                            >
+                                <div className="login-password-strength-heading">
+                                    <span>{t("Password strength")}</span>
+                                    <span aria-live="polite">
+                                        {password
+                                            ? passwordStrengthLabel
+                                            : t("Not entered")}
+                                    </span>
+                                </div>
+                                <div
+                                    className="login-password-strength-track"
+                                    role="progressbar"
+                                    aria-label={t("Password strength")}
+                                    aria-valuemin={0}
+                                    aria-valuemax={4}
+                                    aria-valuenow={passwordStrength}
+                                    aria-valuetext={
+                                        password
+                                            ? passwordStrengthLabel
+                                            : t("Not entered")
+                                    }
+                                >
+                                    <span />
+                                </div>
+                                <p>{t("Use at least 8 characters and mix letters, numbers, and symbols.")}</p>
+                            </div>
+                        )}
 
                         {isRegistering && (
                             <>

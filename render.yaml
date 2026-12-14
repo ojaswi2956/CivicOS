@@ -1,0 +1,66 @@
+services:
+  - type: web
+    name: civicos-demo-api
+    runtime: docker
+    rootDir: backend/civicos-api
+    region: singapore
+    plan: free
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: civicos-demo-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: civicos-demo-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: civicos-demo-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: civicos-demo-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: civicos-demo-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MAIL_PROVIDER
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: SMTP_FROM_NAME
+        value: CivicOS
+      - key: FRONTEND_URL
+        value: https://civicos-demo-web.onrender.com
+      - key: FRONTEND_ORIGIN
+        value: https://civicos-demo-web.onrender.com
+      - key: UPLOAD_DIR
+        value: /tmp/civicos/uploads/issues
+
+  - type: web
+    name: civicos-demo-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://civicos-demo-api.onrender.com/api
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+databases:
+  - name: civicos-demo-db
+    databaseName: civicos
+    user: civicos
+    region: singapore
+    plan: free
+    ipAllowList: []

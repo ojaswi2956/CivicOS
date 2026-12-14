@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -58,18 +59,7 @@ public class IssueService {
     private final IssueStatusHistoryRepository issueStatusHistoryRepository;
     private final IssueStatusTransitionService issueStatusTransitionService;
     private final CitizenNotificationService notificationService;
-
-    /*
-     * Folder where issue evidence images will be stored.
-     *
-     * uploads/
-     *     issues/
-     *
-     * The folder is created relative to the backend
-     * application's working directory.
-     */
-    private static final String UPLOAD_DIRECTORY =
-            "uploads/issues";
+    private final Path uploadDirectory;
 
     /*
      * Maximum allowed image size:
@@ -84,7 +74,8 @@ public class IssueService {
             UserRepository userRepository,
             IssueStatusHistoryRepository issueStatusHistoryRepository,
             IssueStatusTransitionService issueStatusTransitionService,
-            CitizenNotificationService notificationService
+            CitizenNotificationService notificationService,
+            @Value("${civicos.upload-dir}") String uploadDirectory
     ) {
         this.issueRepository = issueRepository;
         this.userRepository = userRepository;
@@ -93,6 +84,9 @@ public class IssueService {
         this.issueStatusTransitionService =
                 issueStatusTransitionService;
         this.notificationService = notificationService;
+        this.uploadDirectory = Paths.get(uploadDirectory)
+                .toAbsolutePath()
+                .normalize();
     }
 
     // =========================================================
@@ -232,11 +226,6 @@ public class IssueService {
         /*
          * Create upload directory if it doesn't exist.
          */
-        Path uploadDirectory =
-                Paths.get(UPLOAD_DIRECTORY)
-                        .toAbsolutePath()
-                        .normalize();
-
         try {
 
             Files.createDirectories(

@@ -11,8 +11,6 @@ import java.util.HexFormat;
 import java.util.Locale;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,23 +33,20 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final JavaMailSender mailSender;
-    private final String mailFrom;
+    private final VerificationEmailSender verificationEmailSender;
     private final String frontendUrl;
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            JavaMailSender mailSender,
-            @Value("${civicos.mail.from}") String mailFrom,
+            VerificationEmailSender verificationEmailSender,
             @Value("${civicos.frontend.url}") String frontendUrl
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
-        this.mailSender = mailSender;
-        this.mailFrom = mailFrom;
+        this.verificationEmailSender = verificationEmailSender;
         this.frontendUrl = frontendUrl;
     }
 
@@ -155,18 +150,15 @@ public class AuthService {
                 .build()
                 .toUriString();
 
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(mailFrom);
-        message.setTo(user.getEmail());
-        message.setSubject("Verify your CivicOS email address");
-        message.setText(
+        verificationEmailSender.send(
+                user.getEmail(),
+                "Verify your CivicOS email address",
                 "Hello " + user.getName() + ",\n\n" +
                         "Please verify your email address to activate your CivicOS account:\n" +
                         verificationUrl + "\n\n" +
                         "This link expires in 24 hours. If you did not create this account, " +
                         "you can ignore this email."
         );
-        mailSender.send(message);
     }
 
     private static String generateVerificationToken() {

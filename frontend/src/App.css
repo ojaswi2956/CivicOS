@@ -4983,6 +4983,26 @@ body {
     color: #8190a7;
 }
 
+.civicos-shell[data-theme="dark"] .login-password-strength-track {
+    background: #34445b;
+}
+
+.civicos-shell[data-theme="dark"] .login-password-strength.strength-1 .login-password-strength-heading span:last-child {
+    color: #ff9b9b;
+}
+
+.civicos-shell[data-theme="dark"] .login-password-strength.strength-2 .login-password-strength-heading span:last-child {
+    color: #ffc56e;
+}
+
+.civicos-shell[data-theme="dark"] .login-password-strength.strength-3 .login-password-strength-heading span:last-child {
+    color: #aeb9ff;
+}
+
+.civicos-shell[data-theme="dark"] .login-password-strength.strength-4 .login-password-strength-heading span:last-child {
+    color: #8ce0b5;
+}
+
 .civicos-shell[data-theme="dark"] .login-card .login-mode-toggle {
     color: #aeb9ff;
 }

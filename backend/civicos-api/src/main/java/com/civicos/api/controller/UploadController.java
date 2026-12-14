@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -18,10 +19,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/uploads")
 public class UploadController {
 
-    private static final Path UPLOAD_DIRECTORY =
-            Paths.get(
-                    "D:/CivicOS/backend/civicos-api/uploads/issues"
-            ).toAbsolutePath().normalize();
+    private final Path uploadDirectory;
+
+    public UploadController(
+            @Value("${civicos.upload-dir}") String uploadDirectory
+    ) {
+        this.uploadDirectory = Paths.get(uploadDirectory)
+                .toAbsolutePath()
+                .normalize();
+    }
 
     @GetMapping("/issues/{filename:.+}")
     public ResponseEntity<Resource> getIssueImage(
@@ -35,7 +41,7 @@ public class UploadController {
                             .toString();
 
             Path filePath =
-                    UPLOAD_DIRECTORY
+                    uploadDirectory
                             .resolve(safeFilename)
                             .normalize();
 
@@ -44,7 +50,7 @@ public class UploadController {
                             + filePath
             );
 
-            if (!filePath.startsWith(UPLOAD_DIRECTORY)) {
+            if (!filePath.startsWith(uploadDirectory)) {
                 return ResponseEntity.badRequest().build();
             }
 
